@@ -33,7 +33,7 @@ import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import { format, startOfToday, startOfDay, endOfDay } from 'date-fns';
+import { format, startOfToday, startOfDay, endOfDay, subDays } from 'date-fns';
 import type { Order, Branch, User } from '@/lib/definitions';
 import { useRtdbList } from '@/hooks/use-rtdb';
 import { useUser, useDatabase } from '@/firebase';
@@ -85,12 +85,22 @@ function DeliveryPrepPageContent() {
   
   const [deliveringOrder, setDeliveringOrder] = useState<Order | null>(null);
   const [deliveryEmployeeId, setDeliveryEmployeeId] = useState<string>('');
+  const [loadExtendedHistory, setLoadExtendedHistory] = useState(false);
+
+  const needsExtendedByDate = useMemo(() => {
+    if (!fromDate) return false;
+    return fromDate < subDays(new Date(), 115);
+  }, [fromDate]);
+  const useExtended = loadExtendedHistory || needsExtendedByDate;
   
   const { appUser } = useUser();
   const db = useDatabase();
   const { toast } = useToast();
   const { settings, isLoading: isLoadingSettings } = useSettings();
-  const { data: allOrders, isLoading: isLoadingOrders } = useRtdbList<Order>('daily-entries', { limit: 500 });
+  const { data: allOrders, isLoading: isLoadingOrders } = useRtdbList<Order>(
+      'daily-entries',
+      useExtended ? { limit: 500 } : undefined
+  );
   const { data: branches, isLoading: isLoadingBranches } = useRtdbList<Branch>('branches');
   const { data: users } = useRtdbList<User>('users');
   const { permissions, isLoading: isLoadingPermissions } = usePermissions(['orders:add-payment'] as const);
@@ -278,11 +288,24 @@ function DeliveryPrepPageContent() {
                 <Filter className="h-5 w-5 text-primary" />
                 <CardTitle>فلترة طلبات التجهيز والتسليم</CardTitle>
             </div>
-            {hasActiveFilters && (
-                <Button variant="ghost" size="sm" onClick={clearFilters} className="h-8 gap-1 text-destructive">
-                    <XCircle className="h-4 w-4" /> مسح الفلاتر
-                </Button>
-            )}
+            <div className="flex items-center gap-2">
+                {!useExtended && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setLoadExtendedHistory(true)}
+                    className="h-8 text-xs"
+                  >
+                    تحميل السجل الأقدم (500 يوم)
+                  </Button>
+                )}
+                {hasActiveFilters && (
+                    <Button variant="ghost" size="sm" onClick={clearFilters} className="h-8 gap-1 text-destructive">
+                        <XCircle className="h-4 w-4" /> مسح الفلاتر
+                    </Button>
+                )}
+            </div>
         </CardHeader>
         <CardContent className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             <div className="flex flex-col gap-2">
