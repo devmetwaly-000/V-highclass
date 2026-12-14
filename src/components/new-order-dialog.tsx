@@ -57,6 +57,7 @@ import { useSettings } from '@/hooks/use-settings';
 import { Switch } from '@/components/ui/switch';
 import { db } from '@/lib/db';
 import { getNextOrderCode } from '@/lib/order-counter';
+import { appendOrderLog } from '@/lib/order-notes-log';
 import { checkRentalConflict, type ConflictResult } from '@/lib/rental-conflict';
 import { RentalConflictAlertDialog } from '@/components/rental-conflict-alert-dialog';
 
@@ -405,7 +406,9 @@ function NewOrderDialogInner({ order, initialProductId, closeDialog }: { order?:
             status: order?.status || 'Pending',
             items: cleanedItems,
             updatedAt: nowISO,
-            notes: notes || null,
+            notes: isEditMode
+                ? appendOrderLog(notes, 'تعديل طلب', appUser?.fullName, `تم تعديل بيانات الطلب رقم ${finalOrderCode} (الإجمالي: ${totalOrderAmount.toLocaleString()} ج.م).`)
+                : appendOrderLog(notes, 'إنشاء طلب', appUser?.fullName, `تم إنشاء الطلب رقم ${finalOrderCode} بإجمالي ${totalOrderAmount.toLocaleString()} ج.م.`),
             datePath,
             payments: order?.payments || {}
         };
@@ -451,6 +454,7 @@ function NewOrderDialogInner({ order, initialProductId, closeDialog }: { order?:
             orderData.deliveredAt = nowISO;
             orderData.deliveryEmployeeId = appUser!.id;
             orderData.deliveryEmployeeName = appUser!.fullName;
+            orderData.notes = appendOrderLog(orderData.notes, 'تسليم طلب', appUser?.fullName, 'تم تسليم طلب البيع للعميل فورياً.');
         }
 
         for (const newItem of cleanedItems) {

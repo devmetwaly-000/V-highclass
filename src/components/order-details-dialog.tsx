@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from '@/components/ui/button';
 import { useRtdbList } from '@/hooks/use-rtdb';
-import type { Order, User, Customer, OrderPayment } from '@/lib/definitions';
+import type { Order, User, Customer, OrderPayment, Shift } from '@/lib/definitions';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Card,
@@ -67,6 +67,7 @@ import { PrintCashierReceiptDialog } from './print-cashier-receipt-dialog';
 import { PrintTailorReceiptDialog } from './print-tailor-receipt-dialog';
 import { NewOrderDialog } from './new-order-dialog';
 import { getNextOrderCode, DEFAULT_ORDER_COUNTER_START } from '@/lib/order-counter';
+import { appendOrderLog, getStatusActionMeta } from '@/lib/order-notes-log';
 import { cn } from '@/lib/utils';
 import { usePermissions } from '@/hooks/use-permissions';
 import { AddPaymentDialog } from './add-payment-dialog';
@@ -143,6 +144,7 @@ function OrderDetailsContent({ order: initialOrder, orderId }: { order: Order | 
     const { settings } = useSettings();
     const { data: allOrders } = useRtdbList<Order>('daily-entries', { limit: 100 });
     const { data: customers } = useRtdbList<Customer>('customers');
+    const { data: shifts } = useRtdbList<Shift>('shifts');
     const { permissions } = usePermissions([
         'orders:edit',
         'orders:add-note',
@@ -171,6 +173,28 @@ function OrderDetailsContent({ order: initialOrder, orderId }: { order: Order | 
         }
         return null;
     }, [order, customers]);
+
+    const orderShiftCode = useMemo(() => {
+        if (!order) return null;
+        if (order.shiftCode) return order.shiftCode;
+        if (order.shiftId && shifts) {
+            const found = shifts.find(s => s.id === order.shiftId);
+            if (found?.shiftCode) return found.shiftCode;
+        }
+        if (shifts && order.processedByUserId) {
+            const creationTime = new Date(order.createdAt || order.orderDate).getTime();
+            if (!isNaN(creationTime)) {
+                const matched = shifts.find(s => {
+                    if (s.cashier?.id !== order.processedByUserId) return false;
+                    const start = new Date(s.startTime).getTime();
+                    const end = s.endTime ? new Date(s.endTime).getTime() : Number.MAX_SAFE_INTEGER;
+                    return creationTime >= start && creationTime <= end;
+                });
+                if (matched?.shiftCode) return matched.shiftCode;
+            }
+        }
+        return null;
+    }, [order, shifts]);
 
     const paymentList = useMemo(() => {
         if (!order) return [];
@@ -232,8 +256,12 @@ function OrderDetailsContent({ order: initialOrder, orderId }: { order: Order | 
             const datePath = order.datePath || format(new Date(order.orderDate), 'yyyy-MM-dd');
             const nowISO = new Date().toISOString();
             
+            const meta = getStatusActionMeta(newStatus, extraData?.deliveryEmployeeName);
+            const updatedNotes = appendOrderLog(order.notes, meta.title, appUser?.fullName, meta.details);
+
             const updates: any = {};
             updates[`daily-entries/${datePath}/orders/${order.id}/status`] = newStatus;
+            updates[`daily-entries/${datePath}/orders/${order.id}/notes`] = updatedNotes;
             updates[`daily-entries/${datePath}/orders/${order.id}/updatedAt`] = nowISO;
             updates[`daily-entries/${datePath}/updatedAt`] = nowISO;
 
@@ -679,6 +707,12 @@ function OrderDetailsContent({ order: initialOrder, orderId }: { order: Order | 
                          <div className={summaryRowClass}>
                             <span className="text-muted-foreground flex items-center gap-1.5 shrink-0"><BookUser className="h-4 w-4"/> البائع</span>
                             <span className="sm:text-left truncate">{order.sellerName}</span>
+                        </div>
+                         <div className={summaryRowClass}>
+                            <span className="text-muted-foreground flex items-center gap-1.5 shrink-0"><Hash className="h-4 w-4"/> رقم الوردية</span>
+                            <span className="sm:text-left font-mono font-bold text-primary">
+                                {orderShiftCode ? `#${orderShiftCode}` : 'غير مسجل'}
+                            </span>
                         </div>
                     </CardContent>
                 </Card>

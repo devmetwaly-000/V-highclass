@@ -19,6 +19,7 @@ import { useDatabase, useUser } from "@/firebase";
 import { ref, update, push, runTransaction, get } from "firebase/database";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
+import { appendOrderLog } from "@/lib/order-notes-log";
 import { useRtdbList } from "@/hooks/use-rtdb";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { StartShiftDialog } from "./start-shift-dialog";
@@ -76,10 +77,18 @@ function AddPaymentDialogInner({ order, closeDialog }: { order: Order, closeDial
       const newPaid = Number(order.paid || 0) + Number(amount);
       const newRemaining = Math.max(0, Number(order.total) - newPaid);
 
+      const updatedNotes = appendOrderLog(
+        order.notes,
+        'تحصيل دفعة',
+        appUser.fullName,
+        `تم تحصيل مبلغ ${Number(amount).toLocaleString()} ج.م (${paymentMethod})${note ? ` - ${note}` : ''}.`
+      );
+
       const updates: any = {};
       updates[`daily-entries/${datePath}/orders/${order.id}/payments/${paymentId}`] = paymentData;
       updates[`daily-entries/${datePath}/orders/${order.id}/paid`] = newPaid;
       updates[`daily-entries/${datePath}/orders/${order.id}/remainingAmount`] = newRemaining;
+      updates[`daily-entries/${datePath}/orders/${order.id}/notes`] = updatedNotes;
       updates[`daily-entries/${datePath}/orders/${order.id}/updatedAt`] = nowISO;
       updates[`daily-entries/${datePath}/updatedAt`] = nowISO;
       

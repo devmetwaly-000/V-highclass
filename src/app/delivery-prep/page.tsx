@@ -44,6 +44,7 @@ import { AddPaymentDialog } from '@/components/add-payment-dialog';
 import { PrintTailorReceiptDialog } from '@/components/print-tailor-receipt-dialog';
 import { AppLayout } from '@/components/app-layout';
 import { OrderDetailsDialog } from '@/components/order-details-dialog';
+import { appendOrderLog, getStatusActionMeta } from '@/lib/order-notes-log';
 import { useSettings } from '@/hooks/use-settings';
 import { usePermissions } from '@/hooks/use-permissions';
 import {
@@ -215,7 +216,9 @@ function DeliveryPrepPageContent() {
     const orderRef = ref(db, `daily-entries/${datePath}/orders/${order.id}`);
     
     try {
-        const updates: any = { status: newStatus, updatedAt: new Date().toISOString() };
+        const meta = getStatusActionMeta(newStatus, deliveryData?.name);
+        const updatedNotes = appendOrderLog(order.notes, meta.title, appUser?.fullName, meta.details);
+        const updates: any = { status: newStatus, notes: updatedNotes, updatedAt: new Date().toISOString() };
         if (deliveryData) {
             updates.deliveryEmployeeId = deliveryData.id;
             updates.deliveryEmployeeName = deliveryData.name;
