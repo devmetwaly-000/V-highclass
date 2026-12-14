@@ -188,7 +188,46 @@ function PriceDeviationsPageContent() {
           <CardTitle>سجل انحرافات الأسعار</CardTitle>
           <CardDescription>عرض تفصيلي لكل صنف تم بيعه بسعر يختلف عن سعر الكتالوج، مع تحديد الموظفين المسؤولين.</CardDescription>
         </CardHeader>
-        <CardContent className="p-0 sm:p-6 overflow-x-auto">
+        <CardContent className="p-3 sm:p-6">
+          {/* Mobile Cards */}
+          <div className="grid gap-3 md:hidden">
+            {isLoading && [...Array(4)].map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-lg" />)}
+            {!isLoading && deviations.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">لا توجد بيانات انحراف أسعار في هذه الفترة.</p>
+            )}
+            {!isLoading && deviations.map((d, index) => (
+              <Card key={index}>
+                <CardContent className="p-3.5 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-primary">{d.orderCode}</span>
+                    {d.type === 'increase' ? (
+                      <Badge className="bg-green-100 text-green-800 border-green-200 text-[10px]">زيادة</Badge>
+                    ) : (
+                      <Badge variant="outline" className="bg-[#CD5C5C]/10 text-[#CD5C5C] border-[#CD5C5C]/30 font-bold text-[10px]">تخفيض</Badge>
+                    )}
+                  </div>
+                  <p className="font-semibold text-sm truncate">{d.productName}</p>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>الأصلي: {formatCurrency(d.originalPrice)}</span>
+                    <span>الفعلي: {formatCurrency(d.actualPrice)}</span>
+                    <span className={cn("font-mono font-bold", d.difference > 0 ? "text-green-600" : "text-[#CD5C5C]")}>
+                      {d.difference > 0 ? `+${d.difference.toLocaleString()}` : d.difference.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center pt-1 border-t text-muted-foreground">
+                    <span>البائع: {d.sellerName}</span>
+                    <OrderDetailsDialog orderId={d.orderId}>
+                      <Button variant="outline" size="sm" className="h-7 px-2.5 text-xs gap-1">
+                        <Eye className="h-3.5 w-3.5" /> عرض
+                      </Button>
+                    </OrderDetailsDialog>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -259,6 +298,7 @@ function PriceDeviationsPageContent() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
     </div>

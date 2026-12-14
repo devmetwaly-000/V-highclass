@@ -94,6 +94,37 @@ function OverdueOrdersPageContent() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {/* Mobile Cards */}
+          <div className="grid gap-3 md:hidden">
+            {isLoading && [...Array(3)].map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-lg" />)}
+            {!isLoading && overdueOrders.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">لا توجد طلبات متأخرة حاليًا.</p>
+            )}
+            {!isLoading && overdueOrders.map((order) => (
+              <Card key={order.id} className="border-destructive/30 bg-destructive/5">
+                <CardContent className="p-3.5 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-sm text-primary">{order.orderCode}</span>
+                    <Badge variant="destructive" className="font-bold">تأخير {order.daysOverdue} يوم</Badge>
+                  </div>
+                  <p className="font-semibold text-sm">{order.customerName}</p>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>الفرع: {order.branchName || '-'}</span>
+                    <span>الإرجاع: {formatDate(order.returnDate)}</span>
+                  </div>
+                  <div className="pt-1 flex justify-end">
+                    <OrderDetailsDialog orderId={order.id}>
+                      <Button variant="outline" size="sm" className="w-full gap-1.5 h-8">
+                        <Eye className="h-3.5 w-3.5" /> عرض الطلب
+                      </Button>
+                    </OrderDetailsDialog>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -148,6 +179,7 @@ function OverdueOrdersPageContent() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
     </div>

@@ -312,7 +312,61 @@ function CancelledOrdersReportPageContent() {
                 قائمة الفواتير المحصورة التي تم رصد مصروف رد مبلغ لها مع بقاء حالة الفاتورة نشطة. انقر على زر &quot;حل المشكلة&quot; لمعاينة الإجراء قبل تنفيذه.
               </CardDescription>
             </CardHeader>
-            <CardContent className="p-0 sm:p-6">
+            <CardContent className="p-3 sm:p-6">
+              {/* Mobile Cards: Unsettled */}
+              <div className="grid gap-3 md:hidden">
+                {isLoading && [...Array(4)].map((_, i) => <Skeleton key={i} className="h-32 w-full rounded-lg" />)}
+                {!isLoading && unsettledCases.length === 0 && (
+                  <div className="py-8 flex flex-col items-center justify-center gap-2 text-center text-muted-foreground">
+                    <CheckCircle2 className="h-8 w-8 text-green-500" />
+                    <span className="font-bold text-sm">ممتاز! لا توجد أي فواتير معلقة حالياً.</span>
+                  </div>
+                )}
+                {!isLoading && unsettledCases.map((caseItem) => {
+                  const { order, matchingExpenses, totalRefunded } = caseItem;
+                  const hasDuplicates = matchingExpenses.length > 1;
+                  return (
+                    <Card key={order.id} className="border-amber-500/30">
+                      <CardContent className="p-3.5 space-y-2 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono font-bold text-sm text-primary">#{order.orderCode}</span>
+                          <Badge variant="secondary" className="text-[10px]">{order.status || 'غير معروف'}</Badge>
+                        </div>
+                        <p className="font-bold text-sm">{order.customerName}</p>
+                        <div className="flex justify-between text-muted-foreground">
+                          <span>{order.branchName || 'غير محدد'}</span>
+                          <span className="font-mono">{formatShortDate(order.orderDate)}</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 pt-1.5 border-t text-center">
+                          <div>
+                            <span className="block text-[10px] text-muted-foreground">الإجمالي</span>
+                            <span className="font-mono font-bold">{(order.total || 0).toLocaleString()}</span>
+                          </div>
+                          <div>
+                            <span className="block text-[10px] text-muted-foreground">المسدد</span>
+                            <span className="font-mono font-bold text-green-700">{(order.paid || 0).toLocaleString()}</span>
+                          </div>
+                          <div>
+                            <span className="block text-[10px] text-muted-foreground">المرتجع</span>
+                            <span className="font-mono font-bold text-[#CD5C5C]">{totalRefunded.toLocaleString()}</span>
+                            {hasDuplicates && <span className="block text-[9px] text-amber-700">مكرر ({matchingExpenses.length})</span>}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 pt-1.5 border-t">
+                          <ResolveCancelledOrderDialog orderCase={caseItem} />
+                          <OrderDetailsDialog orderId={order.id} order={order}>
+                            <Button variant="outline" size="sm" className="h-8 text-xs gap-1">
+                              <Eye className="h-3.5 w-3.5" /> عرض
+                            </Button>
+                          </OrderDetailsDialog>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -414,6 +468,7 @@ function CancelledOrdersReportPageContent() {
                   )}
                 </TableBody>
               </Table>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -427,7 +482,61 @@ function CancelledOrdersReportPageContent() {
                 عرض تفصيلي للطلبات التي تم إلغاؤها بشكل مكتمل ومستبعدة من إيرادات النظام.
               </CardDescription>
             </CardHeader>
-            <CardContent className="p-0 sm:p-6">
+            <CardContent className="p-3 sm:p-6">
+              {/* Mobile Cards: Unsettled */}
+              <div className="grid gap-3 md:hidden">
+                {isLoading && [...Array(4)].map((_, i) => <Skeleton key={i} className="h-32 w-full rounded-lg" />)}
+                {!isLoading && unsettledCases.length === 0 && (
+                  <div className="py-8 flex flex-col items-center justify-center gap-2 text-center text-muted-foreground">
+                    <CheckCircle2 className="h-8 w-8 text-green-500" />
+                    <span className="font-bold text-sm">ممتاز! لا توجد أي فواتير معلقة حالياً.</span>
+                  </div>
+                )}
+                {!isLoading && unsettledCases.map((caseItem) => {
+                  const { order, matchingExpenses, totalRefunded } = caseItem;
+                  const hasDuplicates = matchingExpenses.length > 1;
+                  return (
+                    <Card key={order.id} className="border-amber-500/30">
+                      <CardContent className="p-3.5 space-y-2 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono font-bold text-sm text-primary">#{order.orderCode}</span>
+                          <Badge variant="secondary" className="text-[10px]">{order.status || 'غير معروف'}</Badge>
+                        </div>
+                        <p className="font-bold text-sm">{order.customerName}</p>
+                        <div className="flex justify-between text-muted-foreground">
+                          <span>{order.branchName || 'غير محدد'}</span>
+                          <span className="font-mono">{formatShortDate(order.orderDate)}</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 pt-1.5 border-t text-center">
+                          <div>
+                            <span className="block text-[10px] text-muted-foreground">الإجمالي</span>
+                            <span className="font-mono font-bold">{(order.total || 0).toLocaleString()}</span>
+                          </div>
+                          <div>
+                            <span className="block text-[10px] text-muted-foreground">المسدد</span>
+                            <span className="font-mono font-bold text-green-700">{(order.paid || 0).toLocaleString()}</span>
+                          </div>
+                          <div>
+                            <span className="block text-[10px] text-muted-foreground">المرتجع</span>
+                            <span className="font-mono font-bold text-[#CD5C5C]">{totalRefunded.toLocaleString()}</span>
+                            {hasDuplicates && <span className="block text-[9px] text-amber-700">مكرر ({matchingExpenses.length})</span>}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 pt-1.5 border-t">
+                          <ResolveCancelledOrderDialog orderCase={caseItem} />
+                          <OrderDetailsDialog orderId={order.id} order={order}>
+                            <Button variant="outline" size="sm" className="h-8 text-xs gap-1">
+                              <Eye className="h-3.5 w-3.5" /> عرض
+                            </Button>
+                          </OrderDetailsDialog>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -487,6 +596,7 @@ function CancelledOrdersReportPageContent() {
                   )}
                 </TableBody>
               </Table>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

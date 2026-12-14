@@ -200,7 +200,32 @@ function RegionPerformanceReportPageContent() {
           <CardTitle>تحليل المناطق</CardTitle>
           <CardDescription>أداء كل منطقة من حيث عدد العمليات والأرباح خلال الفترة المحددة.</CardDescription>
         </CardHeader>
-        <CardContent className="p-0 sm:p-6 overflow-x-auto">
+        <CardContent className="p-3 sm:p-6">
+          {/* Mobile Cards */}
+          <div className="grid gap-3 md:hidden">
+            {isLoading && [...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-lg" />)}
+            {!isLoading && performanceData.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">لا توجد بيانات لهذه الفترة.</p>
+            )}
+            {!isLoading && performanceData.map((s) => (
+              <Card key={s.id}>
+                <CardContent className="p-3.5 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-sm flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-muted-foreground" /> {s.name}
+                    </span>
+                    <span className="font-mono font-bold text-sm text-primary">{s.profit.toLocaleString()} ج.م</span>
+                  </div>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>الطلبات: {s.totalOrders} (بيع {s.salesCount} / إيجار {s.rentalsCount})</span>
+                    <span className="font-mono text-green-600">{s.grossRevenue.toLocaleString()} ج.م</span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -242,6 +267,7 @@ function RegionPerformanceReportPageContent() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
     </div>

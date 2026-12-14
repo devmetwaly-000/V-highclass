@@ -167,6 +167,29 @@ function SalesByCategoryPageContent() {
             </BarChart>
           </ChartContainer>
           )}
+          {/* Mobile Cards */}
+          <div className="grid gap-3 md:hidden">
+            {isLoading && [...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-lg" />)}
+            {!isLoading && performanceData.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">لا توجد بيانات لعرضها.</p>
+            )}
+            {!isLoading && performanceData.map(p => (
+              <Card key={p.name}>
+                <CardContent className="p-3.5 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-sm">{p.name}</span>
+                    <span className="font-mono font-bold text-sm text-primary">{formatCurrency(p.totalRevenue)}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 pt-1 border-t text-muted-foreground">
+                    <span>مبيعات ({p.salesCount}): {formatCurrency(p.salesRevenue)}</span>
+                    <span>إيجارات ({p.rentalCount}): {formatCurrency(p.rentalRevenue)}</span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
           <Table>
             <TableHeader>
                 <TableRow>
@@ -208,6 +231,7 @@ function SalesByCategoryPageContent() {
                 )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
     </div>

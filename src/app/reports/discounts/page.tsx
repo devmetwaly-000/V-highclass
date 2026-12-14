@@ -171,7 +171,39 @@ function DiscountsReportPageContent() {
             عرض كافة الخصومات التي تم تسجيلها في الفواتير خلال الفترة المحددة.
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-0 sm:p-6 overflow-x-auto">
+        <CardContent className="p-3 sm:p-6">
+          {/* Mobile Cards */}
+          <div className="grid gap-3 md:hidden">
+            {isLoading && [...Array(4)].map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-lg" />)}
+            {!isLoading && filteredData.discountEntries.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">لا توجد خصومات مطبقة في هذه الفترة.</p>
+            )}
+            {!isLoading && filteredData.discountEntries.map((entry) => (
+              <Card key={entry.id}>
+                <CardContent className="p-3.5 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-primary">{entry.orderCode}</span>
+                    <span className="font-mono font-bold text-sm text-[#CD5C5C]">-{Math.round(entry.amount).toLocaleString()} ج.م</span>
+                  </div>
+                  <p className="font-semibold text-sm">{entry.customerName}</p>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>الفرع: {entry.branchName}</span>
+                    <span>المسؤول: {entry.appliedBy}</span>
+                  </div>
+                  <div className="flex justify-between text-muted-foreground pt-1 border-t">
+                    <span className="font-mono">{formatDate(entry.date)}</span>
+                    <OrderDetailsDialog orderId={entry.id}>
+                      <Button variant="outline" size="sm" className="h-7 px-2.5 text-xs gap-1">
+                        <Eye className="h-3.5 w-3.5" /> عرض
+                      </Button>
+                    </OrderDetailsDialog>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -224,6 +256,7 @@ function DiscountsReportPageContent() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
       

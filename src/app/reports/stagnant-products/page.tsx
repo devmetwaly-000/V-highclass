@@ -124,6 +124,31 @@ function StagnantProductsPageContent() {
                     />
                 </div>
             </div>
+            {/* Mobile Cards */}
+            <div className="grid gap-3 md:hidden">
+              {isLoading && [...Array(3)].map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-lg" />)}
+              {!isLoading && stagnantProducts.length === 0 && (
+                <p className="py-8 text-center text-sm text-muted-foreground">لا توجد أصناف راكدة تطابق المعايير المحددة.</p>
+              )}
+              {!isLoading && stagnantProducts.map((product) => (
+                <Card key={product.id}>
+                  <CardContent className="p-3.5 space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <Link href={`/products/${product.id}`} className="font-semibold text-sm hover:underline truncate">
+                        {product.name} - {product.size}
+                      </Link>
+                      <span className="font-mono font-bold text-sm text-[#CD5C5C] shrink-0">{product.daysSinceLastMove} يوم</span>
+                    </div>
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>آخر حركة: {formatDate(product.lastMovedDate)}</span>
+                      <span>الحركات: {product.moveCount}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+          <div className="hidden md:block overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -169,6 +194,7 @@ function StagnantProductsPageContent() {
                )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
     </div>

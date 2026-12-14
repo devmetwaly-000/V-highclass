@@ -203,7 +203,44 @@ function OutOfStockReportContent() {
           </div>
           <CardDescription>يتم عرض {outOfStockItems.length} صنف رصيدهم صفر حالياً.</CardDescription>
         </CardHeader>
-        <CardContent className="p-0 sm:p-6 overflow-x-auto">
+        <CardContent className="p-3 sm:p-6">
+          {/* Mobile Cards */}
+          <div className="grid gap-3 md:hidden">
+            {isLoadingProducts && [...Array(4)].map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-lg" />)}
+            {!isLoadingProducts && outOfStockItems.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">لا توجد أصناف نشطة تطابق البحث ورصيدها صفر حالياً.</p>
+            )}
+            {!isLoadingProducts && outOfStockItems.map((p) => (
+              <Card key={p.id}>
+                <CardContent className="p-3.5 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-sm truncate">{p.name}</span>
+                    {getCategoryBadge(p.category)}
+                  </div>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span className="font-mono">{p.productCode}</span>
+                    <span>المقاس: {p.size} | {getBranchName(p.branchId)}</span>
+                  </div>
+                  <div className="flex gap-2 pt-1 border-t">
+                    <Link href={`/products/${p.id}`} className="flex-1">
+                      <Button variant="outline" size="sm" className="w-full h-8 text-xs">التفاصيل</Button>
+                    </Link>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 text-xs text-destructive hover:bg-destructive/10 gap-1"
+                      onClick={() => handleHideProduct(p.id, p.name)}
+                      disabled={processingId === p.id}
+                    >
+                      <EyeOff className="h-3.5 w-3.5" /> إخفاء
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -285,6 +322,7 @@ function OutOfStockReportContent() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
     </div>

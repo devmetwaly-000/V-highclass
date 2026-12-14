@@ -81,6 +81,35 @@ function UserCredentialsReportPageContent() {
               </SelectContent>
             </Select>
           </div>
+          {/* Mobile Cards */}
+          <div className="grid gap-3 px-4 pb-4 md:hidden">
+            {isLoading && [...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-lg" />)}
+            {!isLoading && displayUsers.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">لا يوجد مستخدمون آخرون لعرض بياناتهم.</p>
+            )}
+            {!isLoading && displayUsers.map((user) => (
+              <Card key={user.id}>
+                <CardContent className="p-3.5 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-sm flex items-center gap-1.5">
+                      <User className="h-3.5 w-3.5 text-muted-foreground" /> {user.fullName}
+                    </span>
+                    {user.isActive ? (
+                      <Badge className="bg-green-500 text-white text-[10px]">نشط</Badge>
+                    ) : (
+                      <Badge variant="destructive" className="text-[10px]">معطل</Badge>
+                    )}
+                  </div>
+                  <div className="flex justify-between items-center pt-1 border-t">
+                    <span>المستخدم: <strong className="font-mono text-primary">{user.username}</strong></span>
+                    <span>كلمة المرور: <strong className="font-mono select-all bg-muted px-1.5 py-0.5 rounded">{user.password || '********'}</strong></span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -136,6 +165,7 @@ function UserCredentialsReportPageContent() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
 

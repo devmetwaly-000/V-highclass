@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { useState } from 'react';
 import { useRtdbList } from '@/hooks/use-rtdb';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
 import { AppLayout } from '@/components/app-layout';
 
 const MAINTENANCE_THRESHOLD = 5; // Default threshold
@@ -74,6 +75,30 @@ function MaintenanceRequiredPageContent() {
                     />
                 </div>
             </div>
+            {/* Mobile Cards */}
+            <div className="grid gap-3 md:hidden">
+              {isLoading && [...Array(3)].map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-lg" />)}
+              {!isLoading && productsNeedingMaintenance.length === 0 && (
+                <p className="py-8 text-center text-sm text-muted-foreground">لا توجد أصناف تحتاج صيانة حسب الحد المحدد.</p>
+              )}
+              {!isLoading && productsNeedingMaintenance.map((product) => (
+                <Card key={product.id}>
+                  <CardContent className="p-3.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link href={`/products/${product.id}`} className="font-medium text-sm hover:underline block truncate">
+                        {product.name} - {product.size}
+                      </Link>
+                      <span className="text-xs font-mono text-muted-foreground">{product.productCode}</span>
+                    </div>
+                    <Badge variant="outline" className="font-mono font-bold text-sm text-[#CD5C5C] border-[#CD5C5C]/30 bg-[#CD5C5C]/10 shrink-0">
+                      {product.rentalCount} مرة
+                    </Badge>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
              <Table>
             <TableHeader>
               <TableRow>
@@ -110,6 +135,7 @@ function MaintenanceRequiredPageContent() {
                )}
             </TableBody>
           </Table>
+            </div>
         </CardContent>
       </Card>
     </div>

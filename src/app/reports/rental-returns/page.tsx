@@ -128,7 +128,44 @@ function RentalReturnsReportPageContent() {
           <CardTitle>سجل المرتجعات</CardTitle>
           <CardDescription>قائمة بالطلبات التي تم إرجاعها للمحل وحالة كل منها.</CardDescription>
         </CardHeader>
-        <CardContent className="p-0 sm:p-6 overflow-x-auto">
+        <CardContent className="p-3 sm:p-6">
+          {/* Mobile Cards */}
+          <div className="grid gap-3 md:hidden">
+            {isLoading && [...Array(4)].map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-lg" />)}
+            {!isLoading && returnedOrders.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">لا توجد مرتجعات مستلمة في هذه الفترة.</p>
+            )}
+            {!isLoading && returnedOrders.map((order) => (
+              <Card key={order.id}>
+                <CardContent className="p-3.5 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-primary">{order.orderCode}</span>
+                    {order.returnCondition === 'good' ? (
+                      <Badge className="bg-green-100 text-green-800 border-green-200">جيد</Badge>
+                    ) : order.returnCondition === 'damaged' ? (
+                      <Badge variant="outline" className="bg-[#CD5C5C]/10 text-[#CD5C5C] border-[#CD5C5C]/30 font-bold">تالف</Badge>
+                    ) : (
+                      <Badge variant="outline">غير محدد</Badge>
+                    )}
+                  </div>
+                  <p className="font-semibold text-sm">{order.customerName}</p>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>المستلم: {order.returnedToEmployeeName || '-'}</span>
+                    <span className="font-mono">{formatDate(order.returnedAt || order.orderDate)}</span>
+                  </div>
+                  <div className="pt-1 flex justify-end">
+                    <OrderDetailsDialog orderId={order.id}>
+                      <Button variant="outline" size="sm" className="w-full h-8 text-xs gap-1">
+                        <Eye className="h-3.5 w-3.5" /> عرض الطلب
+                      </Button>
+                    </OrderDetailsDialog>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -188,6 +225,7 @@ function RentalReturnsReportPageContent() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
     </div>

@@ -215,7 +215,35 @@ function InventoryHistoryPageContent() {
                     </div>
                     <CardDescription>عرض تفصيلي لعمليات الإضافة، الصرف، الإيجار، والارتجاع.</CardDescription>
                 </CardHeader>
-                <CardContent className="p-0 sm:p-6 overflow-x-auto">
+                <CardContent className="p-3 sm:p-6">
+                    {/* Mobile Cards */}
+                    <div className="grid gap-3 md:hidden">
+                      {isLoadingMovements && (
+                        <p className="py-8 text-center text-sm text-muted-foreground">جاري تحميل حركات المخزون...</p>
+                      )}
+                      {!isLoadingMovements && stockMovements.length === 0 && (
+                        <p className="py-8 text-center text-sm text-muted-foreground">لا توجد حركات مخزون مسجلة لهذا المنتج حتى الآن.</p>
+                      )}
+                      {!isLoadingMovements && stockMovements.map((move) => (
+                        <Card key={move.id}>
+                          <CardContent className="p-3.5 space-y-2 text-xs">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-mono text-[10px] text-muted-foreground">{formatMovementDate(move.date)}</span>
+                              <span className={cn("font-mono font-bold text-sm", move.quantity > 0 ? "text-green-600" : "text-[#CD5C5C]")}>
+                                {move.quantity > 0 ? `+${move.quantity}` : move.quantity}
+                              </span>
+                            </div>
+                            <p className="font-medium text-xs">{move.notes || move.type}</p>
+                            <div className="flex justify-between text-muted-foreground pt-1 border-t">
+                              <span>قبل: {move.quantityBefore} ← بعد: {move.quantityAfter}</span>
+                              <span>{move.userName}</span>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+
+                    <div className="hidden md:block overflow-x-auto">
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -270,6 +298,7 @@ function InventoryHistoryPageContent() {
                             )}
                         </TableBody>
                     </Table>
+                    </div>
                 </CardContent>
              </Card>
         </>

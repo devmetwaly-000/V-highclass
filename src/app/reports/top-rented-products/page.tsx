@@ -10,6 +10,7 @@ import { Repeat, Filter } from 'lucide-react';
 import Link from 'next/link';
 import { useRtdbList } from '@/hooks/use-rtdb';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
 import { AppLayout } from '@/components/app-layout';
 import { useState, useMemo } from 'react';
 import { DatePickerDialog } from '@/components/ui/date-picker-dialog';
@@ -126,6 +127,28 @@ function TopRentedProductsPageContent() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {/* Mobile Cards */}
+          <div className="grid gap-3 md:hidden">
+            {isLoading && [...Array(5)].map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-lg" />)}
+            {!isLoading && topProducts.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">لم يتم تسجيل أي إيجارات في هذه الفترة.</p>
+            )}
+            {!isLoading && topProducts.map((product) => (
+              <Card key={product.productId}>
+                <CardContent className="p-3.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <Link href={`/products/${product.productId}`} className="font-medium text-sm hover:underline block truncate">
+                      {product.name} - {product.size}
+                    </Link>
+                    <span className="text-xs font-mono text-muted-foreground">{product.productCode}</span>
+                  </div>
+                  <Badge className="font-mono font-bold text-sm shrink-0">{product.count}</Badge>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
            <Table>
             <TableHeader>
               <TableRow>
@@ -162,6 +185,7 @@ function TopRentedProductsPageContent() {
                )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
     </div>
