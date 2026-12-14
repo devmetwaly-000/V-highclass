@@ -103,12 +103,23 @@ function OrdersPageContent() {
   const [fromDate, setFromDate] = useState<Date | undefined>(undefined); // جعلها فارغة افتراضياً لعرض "الكل"
   const [toDate, setToDate] = useState<Date | undefined>(undefined);
   const [hideCompleted, setHideCompleted] = useState(true);
+  const [loadExtendedHistory, setLoadExtendedHistory] = useState(false);
   const [isAddOrderOpen, setIsAddOrderOpen] = useState(false);
 
-  // جلب البيانات
-  const { data: allOrders, isLoading: isLoadingOrders, error: ordersError } = useRtdbList<Order>('daily-entries', {
-      limit: MAX_SYNC_DAYS
-  });
+  // التحقق تلقائياً إذا اختار المستخدم تاريخاً أقدم من 120 يوماً لتفعيل السجل الممتد
+  const needsExtendedByDate = useMemo(() => {
+    if (!fromDate) return false;
+    const cutoff = subDays(new Date(), 115);
+    return fromDate < cutoff;
+  }, [fromDate]);
+
+  const useExtended = loadExtendedHistory || needsExtendedByDate;
+
+  // جلب البيانات: استخدام الكاش المشترك (120 يوم) افتراضياً لسرعة الدخول الفورية، مع إمكانية توسيع النطاق عند الحاجة
+  const { data: allOrders, isLoading: isLoadingOrders, error: ordersError } = useRtdbList<Order>(
+      'daily-entries',
+      useExtended ? { limit: MAX_SYNC_DAYS } : undefined
+  );
   
   const { data: branches, isLoading: isLoadingBranches } = useRtdbList<Branch>('branches');
 
@@ -190,20 +201,16 @@ function OrdersPageContent() {
       return true;
     });
 
-    // الترتيب
-    result.sort((a, b) => {
-        if (sortBy === 'code') {
-            const codeA = parseInt(a.orderCode) || 0;
-            const codeB = parseInt(b.orderCode) || 0;
-            return sortDir === 'desc' ? codeB - codeA : codeA - codeB;
-        } else {
-            const dateA = new Date(a.orderDate || a.createdAt || 0).getTime();
-            const dateB = new Date(b.orderDate || b.createdAt || 0).getTime();
-            return sortDir === 'desc' ? dateB - dateA : dateA - dateB;
-        }
-    });
-
-    return result;
+    // الترتيب السريع (حساب المفاتيح مرة واحدة بدل إعادة إنشاء Date في كل مقارنة)
+    if (sortBy === 'code') {
+        const mapped = result.map(o => ({ o, key: parseInt(o.orderCode) || 0 }));
+        mapped.sort((a, b) => sortDir === 'desc' ? b.key - a.key : a.key - b.key);
+        return mapped.map(m => m.o);
+    } else {
+        const mapped = result.map(o => ({ o, key: Date.parse(String(o.orderDate || o.createdAt || '')) || 0 }));
+        mapped.sort((a, b) => sortDir === 'desc' ? b.key - a.key : a.key - b.key);
+        return mapped.map(m => m.o);
+    }
   }, [allOrders, searchTerm, transactionType, status, branchFilter, appUser, isLoading, fromDate, toDate, hideCompleted, isSuperAdmin, sortBy, sortDir]);
 
   const totalPages = Math.ceil(filteredOrders.length / ITEMS_PER_PAGE);
@@ -353,11 +360,23 @@ function OrdersPageContent() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="flex items-end gap-2 md:col-span-1">
+              <div className="flex items-end gap-2 md:col-span-2">
                 <div className="flex items-center space-x-2 space-x-reverse rounded-md border p-3 flex-1 bg-muted/10 h-10">
                   <Checkbox id="hide-completed" checked={hideCompleted} onCheckedChange={(checked) => setHideCompleted(!!checked)} />
                   <Label htmlFor="hide-completed" className="font-normal cursor-pointer text-xs">إخفاء المكتمل</Label>
                 </div>
+                {!useExtended && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setLoadExtendedHistory(true)}
+                    className="h-10 text-xs whitespace-nowrap"
+                    title="افتراضياً يتم عرض آخر 120 يوم من الكاش لسرعة الفتح"
+                  >
+                    تحميل السجل الأقدم (500 يوم)
+                  </Button>
+                )}
               </div>
         </CardContent>
       </Card>

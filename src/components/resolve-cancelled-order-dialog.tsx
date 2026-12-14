@@ -189,9 +189,9 @@ export function ResolveCancelledOrderDialog({
               <AlertTriangle className="h-4 w-4 shrink-0" />
               تشخيص المشكلة في هذه الفاتورة:
             </div>
-            <p className="text-xs leading-relaxed">
-              تم صرف مبلغ <span className="font-bold font-mono text-[#CD5C5C]">{totalRefunded.toLocaleString()} ج.م</span> كمرتجع دفعة للعميل ({order.customerName}) ومسجل في المصروفات والورديات، ولكن الفاتورة لا تزال مسجلة بحالة <Badge variant="outline" className="font-mono bg-white">{order.status}</Badge> وتُحسب ضمن مبيعات الفرع.
-            </p>
+            <div className="text-xs leading-relaxed">
+              تم صرف مبلغ <span className="font-bold font-mono text-[#CD5C5C]">{totalRefunded.toLocaleString()} ج.م</span> كمرتجع دفعة للعميل ({order.customerName}) ومسجل في المصروفات والورديات، ولكن الفاتورة لا تزال مسجلة بحالة <Badge variant="outline" className="font-mono bg-white text-black">{order.status}</Badge> وتُحسب ضمن مبيعات الفرع.
+            </div>
             {isDuplicateRefund && (
               <div className="mt-2 p-2 rounded bg-amber-100 border border-amber-300 text-xs font-semibold text-amber-950 flex items-center gap-2">
                 <Layers className="h-4 w-4 text-amber-800 shrink-0" />

@@ -15,6 +15,8 @@ import {
   Package,
   XCircle,
   Loader2,
+  Truck,
+  Scissors,
 } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -50,6 +52,23 @@ function formatDate(dateString?: string | Date) {
         return '-'
     }
     return format(date, "d MMMM yyyy");
+}
+
+function getOrderStatusBadge(status?: string) {
+    switch (status) {
+        case 'Delivered to Customer':
+            return <Badge className="bg-blue-500 hover:bg-blue-600 text-white gap-1.5"><Truck className="h-3.5 w-3.5" /><span>تم التسليم</span></Badge>;
+        case 'Ready for Pickup':
+            return <Badge className="bg-yellow-500 text-black">جاهز للتسليم</Badge>;
+        case 'Returned from Tailor':
+            return <Badge className="bg-purple-500 text-white gap-1.5"><Scissors className="h-3.5 w-3.5" /><span>من الخياط</span></Badge>;
+        case 'Pending':
+            return <Badge variant="secondary">قيد الانتظار</Badge>;
+        case 'Completed':
+            return <Badge className="bg-green-600 text-white">مكتمل</Badge>;
+        default:
+            return <Badge variant="outline">{status || 'غير معروف'}</Badge>;
+    }
 }
 
 function ReturnProgress({ order }: { order: Order }) {
@@ -116,8 +135,8 @@ function ReturnsPageContent() {
     const customerPhone = customerPhoneQuery.trim().toLowerCase();
 
     let orders = allOrders.filter(order => {
-        // 1. استبعاد المرتجع بالكامل أو الملغي
-        if (order.status === 'Returned' || order.returnStatus === 'fully_returned' || order.status === 'Cancelled') return false;
+        // 1. عرض الطلبات التي حالتها "تم التسليم" للعميل فقط واستبعاد المرتجع بالكامل أو الملغي أو التي لم تُسلّم بعد
+        if (order.status !== 'Delivered to Customer' || order.returnStatus === 'fully_returned') return false;
 
         // 2. التحقق من وجود أصناف مؤجرة
         const hasRentalItems = order.items.some(item => (item.itemTransactionType || order.transactionType) === 'Rental');
@@ -219,10 +238,24 @@ function ReturnsPageContent() {
                         </div>
                     </CardHeader>
                     <CardContent className="space-y-3 text-sm pt-2">
+                        <div className="flex justify-between items-center">
+                            <span className="text-muted-foreground">حالة الطلب:</span>
+                            {getOrderStatusBadge(order.status)}
+                        </div>
                         <ReturnProgress order={order} />
                         <div className="flex justify-between pt-2 border-t">
+                            <span className="text-muted-foreground flex items-center gap-1"><CalendarIcon className="h-3 w-3"/> تاريخ التسليم:</span>
+                            <span className="font-mono text-xs">{formatDate(order.deliveryDate)}</span>
+                        </div>
+                        <div className="flex justify-between">
                             <span className="text-muted-foreground flex items-center gap-1"><CalendarIcon className="h-3 w-3"/> الإرجاع المقرر:</span>
-                            <span className={cn(isOverdue && "text-destructive font-bold")}>{formatDate(order.returnDate)}</span>
+                            <span className={cn(isOverdue && "text-[#CD5C5C] font-bold")}>{formatDate(order.returnDate)}</span>
+                        </div>
+                        <div className="flex justify-between pt-1 border-t">
+                            <span className="text-muted-foreground">المبلغ المتبقي:</span>
+                            <span className={cn("font-mono font-bold", (order.remainingAmount || 0) > 0 ? "text-[#CD5C5C]" : "text-green-600")}>
+                                {Math.round(order.remainingAmount || 0).toLocaleString()} ج.م
+                            </span>
                         </div>
                     </CardContent>
                     <CardFooter className="flex gap-2">
@@ -263,9 +296,12 @@ function ReturnsPageContent() {
                     <TableRow>
                         <TableHead className="text-center">كود الطلب</TableHead>
                         <TableHead className="text-right">العميل</TableHead>
+                        <TableHead className="text-center">حالة الطلب</TableHead>
                         <TableHead className="text-center">حالة الإرجاع</TableHead>
                         <TableHead className="text-right">تقدم الاستلام</TableHead>
+                        <TableHead className="text-center">تاريخ التسليم</TableHead>
                         <TableHead className="text-center">تاريخ الإرجاع المقرر</TableHead>
+                        <TableHead className="text-center">المبلغ المتبقي</TableHead>
                         <TableHead className="text-center">الحالة الزمنية</TableHead>
                         <TableHead className="w-[200px] text-center">الإجراءات</TableHead>
                     </TableRow>
@@ -279,6 +315,7 @@ function ReturnsPageContent() {
                             <TableRow key={order.id} className={cn(isOverdue && 'bg-destructive/5', isPartial && 'bg-amber-50/30')}>
                                 <TableCell className="text-center font-mono font-bold text-primary">{order.orderCode}</TableCell>
                                 <TableCell className="text-right font-medium">{order.customerName}</TableCell>
+                                <TableCell className="text-center">{getOrderStatusBadge(order.status)}</TableCell>
                                 <TableCell className="text-center">
                                     {isPartial ? (
                                         <Badge className="bg-amber-100 text-amber-800 border-amber-300 gap-1.5">
@@ -289,7 +326,11 @@ function ReturnsPageContent() {
                                     )}
                                 </TableCell>
                                 <TableCell className="text-right"><ReturnProgress order={order} /></TableCell>
+                                <TableCell className="text-center text-xs font-mono">{formatDate(order.deliveryDate)}</TableCell>
                                 <TableCell className="text-center text-xs font-mono">{formatDate(order.returnDate)}</TableCell>
+                                <TableCell className={cn("text-center font-mono font-bold", (order.remainingAmount || 0) > 0 ? "text-[#CD5C5C]" : "text-green-600")}>
+                                    {Math.round(order.remainingAmount || 0).toLocaleString()} ج.م
+                                </TableCell>
                                 <TableCell className="text-center">
                                     {isOverdue ? (
                                         <Badge variant="destructive" className="gap-1.5">
