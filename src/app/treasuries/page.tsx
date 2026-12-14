@@ -57,7 +57,7 @@ const formatCurrency = (amount: number) => `${Math.round(amount).toLocaleString(
 
 const formatDate = (dateString?: string) => {
     if (!dateString) return '-';
-    return format(new Date(dateString), 'dd MMM yyyy - hh:mm a', { locale: ar });
+    return format(new Date(dateString), 'dd/MM/yyyy - hh:mm a', { locale: ar });
 };
 
 // Protected Treasury IDs that cannot be deleted

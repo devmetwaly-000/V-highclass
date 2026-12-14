@@ -51,7 +51,7 @@ function formatDate(dateString?: string | Date) {
     if (isNaN(date.getTime())) {
         return '-'
     }
-    return format(date, "d MMMM yyyy");
+    return format(date, "dd/MM/yyyy");
 }
 
 function getOrderStatusBadge(status?: string) {

@@ -64,7 +64,7 @@ const requiredPermissions = ['expenses:add', 'expenses:edit', 'expenses:delete']
 
 function formatDate(dateString?: string) {
   if (!dateString) return '-';
-  return format(new Date(dateString), 'd MMMM yyyy, h:mm a');
+  return format(new Date(dateString), 'dd/MM/yyyy, h:mm a');
 }
 
 function ExpensesPageContent() {
